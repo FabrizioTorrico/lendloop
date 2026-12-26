@@ -1,0 +1,212 @@
+{
+  "id": "lendloop-overdue-reminders",
+  "name": "LendLoop 02 - Overdue Reminders",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "ovd-cron-1",
+      "name": "Daily 09:00 UTC",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 240]
+    },
+    {
+      "parameters": {},
+      "id": "ovd-manual-1b",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\nconst inboundSecret = String(process.env.CONVEX_INBOUND_SECRET || '').trim();\nconst convexSiteUrl = String(process.env.CONVEX_SITE_URL || 'http://host.docker.internal:3211').replace(/\\/$/, '');\n\nif (inboundSecret.length < 32) {\n  throw new Error('CONVEX_INBOUND_SECRET must be at least 32 characters');\n}\n\nconst path = '/api/n8n/overdue-loans';\nconst ts = String(Math.floor(Date.now() / 1000));\nconst canonical = `${ts}.GET.${path}.`;\nconst sig = `v1=${crypto.createHmac('sha256', inboundSecret).update(canonical).digest('hex')}`;\n\nreturn [\n  {\n    json: {\n      url: `${convexSiteUrl}${path}`,\n      timestamp: ts,\n      signature: sig,\n    },\n  },\n];"
+      },
+      "id": "ovd-sign-get-2",
+      "name": "Sign Overdue Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 320]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-LendLoop-Timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "X-LendLoop-Signature",
+              "value": "={{ $json.signature }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "id": "ovd-fetch-3",
+      "name": "Fetch Overdue Loans",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 320],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\nconst resp = $input.first().json;\nconst loans = Array.isArray(resp.overdueLoans) ? resp.overdueLoans : [];\n\n// Short-circuit cleanly when zero overdue loans need a reminder today.\nif (loans.length === 0) {\n  console.log('[LendLoop Overdue Reminders] No unreminded overdue loans for', resp.date);\n  return [];\n}\n\nconst inboundSecret = String(process.env.CONVEX_INBOUND_SECRET || '').trim();\nconst convexSiteUrl = String(process.env.CONVEX_SITE_URL || 'http://host.docker.internal:3211').replace(/\\/$/, '');\nconst notificationWebhookUrl = String(process.env.NOTIFICATION_WEBHOOK_URL || '').trim();\nconst writebackPath = '/api/n8n/automation-events';\n\nreturn loans.map((loan) => {\n  const dayLabel = loan.daysOverdue === 1 ? '1 day' : `${loan.daysOverdue} days`;\n  const message = `[LendLoop Reminder] Hi ${loan.borrowerDisplayName}, \"${loan.toolName}\" was due on ${loan.endDate} (${dayLabel} overdue). Please coordinate its return.`;\n\n  console.log('[LendLoop Overdue Reminder]', JSON.stringify({\n    idempotencyKey: loan.idempotencyKey,\n    loanId: loan.loanId,\n    borrowerDisplayName: loan.borrowerDisplayName,\n    toolName: loan.toolName,\n    daysOverdue: loan.daysOverdue,\n    message,\n  }));\n\n  const writebackBody = JSON.stringify({\n    idempotencyKey: loan.idempotencyKey,\n    loanId: loan.loanId,\n    workflow: 'overdue_reminder',\n    eventType: 'overdue_reminder_sent',\n    status: notificationWebhookUrl ? 'sent' : 'logged',\n    summary: `Overdue reminder ${notificationWebhookUrl ? 'sent' : 'logged'} (${dayLabel} overdue)`,\n  });\n\n  const ts = String(Math.floor(Date.now() / 1000));\n  const canonical = `${ts}.POST.${writebackPath}.${writebackBody}`;\n  const sig = `v1=${crypto.createHmac('sha256', inboundSecret).update(canonical).digest('hex')}`;\n\n  return {\n    json: {\n      loanId: loan.loanId,\n      idempotencyKey: loan.idempotencyKey,\n      hasNotificationWebhook: notificationWebhookUrl.length > 0,\n      notificationWebhookUrl,\n      notificationBody: { text: message, content: message },\n      convexWritebackUrl: `${convexSiteUrl}${writebackPath}`,\n      writebackTimestamp: ts,\n      writebackSignature: sig,\n      writebackBody,\n    },\n  };\n});"
+      },
+      "id": "ovd-expand-4",
+      "name": "Prepare & Log Reminders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-ovd-webhook",
+              "leftValue": "={{ $json.hasNotificationWebhook }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "ovd-if-5",
+      "name": "External Webhook Configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1200, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.notificationWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.notificationBody) }}",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "id": "ovd-ext-post-6",
+      "name": "Send Optional Reminder Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1440, 220],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Prepare & Log Reminders').item.json.convexWritebackUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-LendLoop-Timestamp",
+              "value": "={{ $('Prepare & Log Reminders').item.json.writebackTimestamp }}"
+            },
+            {
+              "name": "X-LendLoop-Signature",
+              "value": "={{ $('Prepare & Log Reminders').item.json.writebackSignature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $('Prepare & Log Reminders').item.json.writebackBody }}",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "id": "ovd-writeback-7",
+      "name": "Record Reminder in Convex",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1680, 320],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "Daily 09:00 UTC": {
+      "main": [[{ "node": "Sign Overdue Query", "type": "main", "index": 0 }]]
+    },
+    "Manual Trigger": {
+      "main": [[{ "node": "Sign Overdue Query", "type": "main", "index": 0 }]]
+    },
+    "Sign Overdue Query": {
+      "main": [[{ "node": "Fetch Overdue Loans", "type": "main", "index": 0 }]]
+    },
+    "Fetch Overdue Loans": {
+      "main": [
+        [{ "node": "Prepare & Log Reminders", "type": "main", "index": 0 }]
+      ]
+    },
+    "Prepare & Log Reminders": {
+      "main": [
+        [{ "node": "External Webhook Configured?", "type": "main", "index": 0 }]
+      ]
+    },
+    "External Webhook Configured?": {
+      "main": [
+        [
+          {
+            "node": "Send Optional Reminder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [{ "node": "Record Reminder in Convex", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send Optional Reminder Webhook": {
+      "main": [
+        [{ "node": "Record Reminder in Convex", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "lendloop-error-handler"
+  },
+  "pinData": {},
+  "tags": []
+}

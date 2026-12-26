@@ -1,0 +1,38 @@
+{
+  "name": "lendloop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Neighborhood tool-lending board with Next.js App Router, Clerk, Convex, and HMAC-secured n8n workflows.",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "convex:local": "convex dev --configure=new --dev-deployment local",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:webhooks": "node scripts/test-n8n-flow.mjs",
+    "n8n:import": "node scripts/import-n8n-workflows.mjs"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^6.14.0",
+    "convex": "^1.21.0",
+    "lucide-react": "^0.487.0",
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.23.0",
+    "eslint-config-next": "^15.3.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "id": "lendloop-error-handler",
+  "name": "LendLoop 03 - Error Handler",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "err-trigger-1",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst payload = {\n  timestamp: new Date().toISOString(),\n  workflowName: item.workflow?.name ?? 'Unknown Workflow',\n  workflowId: item.workflow?.id ?? 'unknown',\n  executionId: item.execution?.id ?? 'unknown',\n  failedNode: item.execution?.lastNodeExecuted ?? 'unknown',\n  errorMessage: item.execution?.error?.message ?? 'Unknown error',\n};\n\nconsole.error('[LendLoop n8n Error Handler]', JSON.stringify(payload));\n\nconst errorWebhookUrl = (process.env.ERROR_WEBHOOK_URL || '').trim();\nconst alertText = `[LendLoop Automation Failure] ${payload.workflowName} failed at node \"${payload.failedNode}\" (exec ${payload.executionId}): ${payload.errorMessage}`;\n\nreturn [\n  {\n    json: {\n      ...payload,\n      hasAlertWebhook: errorWebhookUrl.length > 0,\n      errorWebhookUrl,\n      alertBody: {\n        text: alertText,\n        content: alertText,\n      },\n    },\n  },\n];"
+      },
+      "id": "err-format-2",
+      "name": "Log Structured Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-err-webhook",
+              "leftValue": "={{ $json.hasAlertWebhook }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "err-if-3",
+      "name": "Alert Webhook Configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.errorWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.alertBody) }}",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "id": "err-post-4",
+      "name": "Dispatch Error Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 220],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [[{ "node": "Log Structured Error", "type": "main", "index": 0 }]]
+    },
+    "Log Structured Error": {
+      "main": [
+        [{ "node": "Alert Webhook Configured?", "type": "main", "index": 0 }]
+      ]
+    },
+    "Alert Webhook Configured?": {
+      "main": [
+        [{ "node": "Dispatch Error Alert", "type": "main", "index": 0 }],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
