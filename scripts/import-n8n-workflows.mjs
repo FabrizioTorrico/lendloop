@@ -22,6 +22,17 @@ execFileSync(
   { stdio: "inherit" }
 );
 
+console.log("Activating workflows 01 and 02...");
+for (const id of ["lendloop-request-notification", "lendloop-overdue-reminders"]) {
+  execFileSync(
+    "docker",
+    ["compose", "exec", "-T", "n8n", "n8n", "update:workflow", `--id=${id}`, "--active=true"],
+    { stdio: "inherit" }
+  );
+}
+console.log("Restarting n8n to register production webhooks...");
+execFileSync("docker", ["compose", "restart", "n8n"], { stdio: "inherit" });
+
 console.log(
-  "\nDone. Open http://localhost:5678, activate Workflows 01 and 02, and verify Settings -> Error Workflow points to 'LendLoop 03 - Error Handler'."
+  "\nDone. Open http://localhost:5678 — Workflows 01 and 02 are imported and active, and Settings -> Error Workflow points to 'LendLoop 03 - Error Handler'."
 );
