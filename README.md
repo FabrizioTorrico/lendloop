@@ -34,7 +34,7 @@ Author: [Fabrizio Benjamín Torrico](https://fabriziotorrico.com) · [GitHub](ht
    /webhook/lendloop-loan-event        |                       | POST /api/n8n/automation-events
    (HMAC-SHA256 signed rawBody)        v                       | (via host.docker.internal:3211)
                                  +----------------------------------+
-                                 |   n8n 1.80.3 (Docker :5678)      |
+                                 |   n8n 1.123 (Docker :5678)       |
                                  |  1. Request Notification         |
                                  |  2. Overdue Reminders (Cron)     |
                                  |  3. Error Handler                |
