@@ -72,9 +72,9 @@ Zero secrets exist in any exported workflow JSON. All secrets are injected via `
 ## Local Setup
 
 ### Prerequisites
-- **Node.js >= 20** (tested on Node 24) and **npm**
-- **Docker** + **Docker Compose** (for self-hosted n8n)
-- A free **Clerk** account ([dashboard.clerk.com](https://dashboard.clerk.com))
+- **Node.js >= 20.9** (tested on Node 24) and **npm**
+- **Docker** + **Docker Compose** (for self-hosted n8n `1.123.112`)
+- A free **Clerk** account ([dashboard.clerk.com](https://dashboard.clerk.com)) — uses **Clerk Core 3 (`@clerk/nextjs` v7)**
 
 ### Step 1: Clone & Install
 ```bash
@@ -100,10 +100,16 @@ node -e "console.log('N8N_OUTBOUND_SECRET=' + require('crypto').randomBytes(32).
 Copy `.env.n8n.example` to `.env.n8n` and paste both generated secrets.
 
 ### Step 4: Start Local Convex Backend & Set Convex Environment Variables
-In Terminal 1:
+In Terminal 1 (runs completely locally with zero Convex Cloud account required):
 ```bash
-npm run convex:local
+# macOS / Linux
+CONVEX_AGENT_MODE=anonymous npx convex dev
+
+# Windows PowerShell
+$env:CONVEX_AGENT_MODE="anonymous"; npx convex dev
 ```
+*(If you prefer linking to a free Convex Cloud account instead, run `npx convex dev` and follow the interactive prompt.)*
+
 In Terminal 2 (once local Convex is running on `127.0.0.1:3210` / HTTP Actions on `127.0.0.1:3211`), set the Convex environment variables:
 ```bash
 npx convex env set CLERK_JWT_ISSUER_DOMAIN "https://<your-instance>.clerk.accounts.dev"
@@ -112,6 +118,18 @@ npx convex env set N8N_REQUEST_WEBHOOK_URL "http://127.0.0.1:5678/webhook/lendlo
 npx convex env set N8N_OUTBOUND_SECRET "<same-outbound-secret-as-.env.n8n>"
 npx convex env set CONVEX_INBOUND_SECRET "<same-inbound-secret-as-.env.n8n>"
 ```
+
+### Step 4b (Optional): Seed Realistic Demo Data (or Reset Cleanly)
+To preview the board immediately with 3 demo neighbors (including a Trusted Lender), 6 tools across categories, and 3 loans (including **1 overdue loan** ready to test Workflow 02 right away):
+```bash
+npm run seed
+```
+`npm run seed` is idempotent (running it twice will not duplicate records). To remove only the seeded demo records while keeping any real Clerk users intact:
+```bash
+npm run seed:clear
+```
+
+> **Windows note:** Ensure `.env.n8n` is saved as plain UTF-8 (without BOM) and LF line endings so Docker Compose injects `N8N_OUTBOUND_SECRET` cleanly.
 
 ### Step 5: Start Self-Hosted n8n via Docker & Import Workflows
 ```bash

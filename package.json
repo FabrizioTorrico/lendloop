@@ -13,7 +13,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:webhooks": "node scripts/test-n8n-flow.mjs",
-    "n8n:import": "node scripts/import-n8n-workflows.mjs"
+    "n8n:import": "node scripts/import-n8n-workflows.mjs",
+    "seed": "convex run seed:seedDemoData",
+    "seed:clear": "convex run seed:clearDemoData"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",
