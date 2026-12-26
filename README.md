@@ -6,6 +6,19 @@ LendLoop is a neighborhood tool-lending board built with **Next.js 15 (App Route
 
 Author: [Fabrizio Benjamín Torrico](https://fabriziotorrico.com) · [GitHub](https://github.com/FabrizioTorrico)
 
+## Demo Video (60s End-to-End Walkthrough)
+
+[![LendLoop end-to-end demo preview](docs/assets/lendloop-demo-preview.gif)](https://github.com/FabrizioTorrico/lendloop/raw/main/docs/assets/lendloop-demo.mp4)
+
+> Click the preview above (or [download/play the optimized HD MP4 · 1.2 MB](https://github.com/FabrizioTorrico/lendloop/raw/main/docs/assets/lendloop-demo.mp4)) to watch the full walkthrough:
+> **00:00** Public board (strict `{ _id, name, category }` projection) → **00:08** Clerk `user` sign-in & borrow request → **00:16** Real-time n8n HMAC callback in `My requests` → **00:24** `admin` panel (`Trusted Lenders`, moderation, all loans) → **00:41** Self-hosted n8n 1.123 workflows, HMAC canvas & 5 green Executions.
+
+### Screenshots
+
+| Public Board (`/`) | Admin Panel (`/dashboard`) | n8n Live Executions (`:5678`) |
+| :---: | :---: | :---: |
+| ![Public Board](docs/assets/public-board.png) | ![Admin Panel](docs/assets/admin-panel.png) | ![n8n Executions](docs/assets/n8n-executions.png) |
+
 ---
 
 ## Architecture Overview
