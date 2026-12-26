@@ -82,7 +82,7 @@ export function AdminTab() {
 
       {/* Lenders / Trusted Lender toggles */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-neutral-900">
+        <h2 className="font-display text-2xl font-normal text-[#132620]">
           Neighbors &amp; Trusted Lenders
         </h2>
         <div className="rounded-xl border border-[#e5e2dc] bg-white divide-y divide-[#efede8]">
@@ -131,7 +131,7 @@ export function AdminTab() {
 
       {/* Moderation: remove any listing */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-neutral-900">
+        <h2 className="font-display text-2xl font-normal text-[#132620]">
           Moderate Active Listings ({tools ? tools.length : "…"})
         </h2>
         <div className="rounded-xl border border-[#e5e2dc] bg-white divide-y divide-[#efede8]">
@@ -175,7 +175,7 @@ export function AdminTab() {
 
       {/* All Loans across neighbors */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-neutral-900">
+        <h2 className="font-display text-2xl font-normal text-[#132620]">
           All Neighborhood Loans ({loans ? loans.length : "…"})
         </h2>
         {loans === undefined ? (

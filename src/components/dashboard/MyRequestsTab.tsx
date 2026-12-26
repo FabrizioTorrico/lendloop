@@ -36,8 +36,8 @@ export function MyRequestsTab() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-neutral-900">My Requests</h2>
-        <p className="text-xs text-neutral-500">
+        <h2 className="font-display text-2xl font-normal text-[#132620]">My Requests</h2>
+        <p className="text-xs text-[#52525b]">
           Track tools you have asked to borrow and recent workflow activity.
         </p>
       </div>

@@ -81,8 +81,8 @@ export function MyListingsTab() {
     <div className="grid gap-6 lg:grid-cols-5">
       <section className="lg:col-span-2">
         <div className="rounded-xl border border-[#e5e2dc] bg-white p-5 shadow-xs">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-neutral-900">
-            <Plus className="h-4 w-4 text-[#0f4c5c]" />
+          <h2 className="font-display flex items-center gap-2 text-xl font-normal text-[#132620]">
+            <Plus className="h-4 w-4 text-[#1c5d4b]" />
             {editingId ? "Edit your tool" : "List a tool to lend"}
           </h2>
 
@@ -163,7 +163,7 @@ export function MyListingsTab() {
               <button
                 type="submit"
                 disabled={busy}
-                className="flex-1 rounded-lg bg-[#0f4c5c] px-4 py-2 text-xs font-medium text-white hover:bg-[#0a3642] disabled:opacity-50 cursor-pointer"
+                className="flex-1 rounded-lg bg-[#1c5d4b] px-4 py-2 text-xs font-medium text-white hover:bg-[#154739] disabled:opacity-50 cursor-pointer"
               >
                 {busy
                   ? "Saving…"
@@ -186,7 +186,7 @@ export function MyListingsTab() {
       </section>
 
       <section className="lg:col-span-3 space-y-3">
-        <h2 className="text-base font-semibold text-neutral-900">
+        <h2 className="font-display text-2xl font-normal text-[#132620]">
           Your Active Listings ({listings ? listings.length : "…"})
         </h2>
 

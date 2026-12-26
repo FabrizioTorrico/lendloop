@@ -56,10 +56,10 @@ export function IncomingRequestsTab() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-neutral-900">
+        <h2 className="font-display text-2xl font-normal text-[#132620]">
           Incoming Requests
         </h2>
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-[#52525b]">
           Approve or decline requests for your tools, and mark active loans
           returned.
         </p>
@@ -139,7 +139,7 @@ export function IncomingRequestsTab() {
                       type="button"
                       disabled={busyId === loan._id}
                       onClick={() => handleReturn(loan._id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f4c5c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0a3642] disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1c5d4b] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#154739] disabled:opacity-50 cursor-pointer"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       Mark returned

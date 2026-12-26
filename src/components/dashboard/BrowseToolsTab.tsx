@@ -66,10 +66,10 @@ export function BrowseToolsTab() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-neutral-900">
+          <h2 className="font-display text-2xl font-normal text-[#132620]">
             Neighborhood Tools
           </h2>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-[#52525b]">
             Filter by category and request available tools. Dates are evaluated
             in UTC.
           </p>
@@ -180,7 +180,7 @@ export function BrowseToolsTab() {
                         setEndDate(todayUtc);
                         setBorrowingTool({ _id: tool._id, name: tool.name });
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f4c5c] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#0a3642] disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-500 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1c5d4b] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#154739] disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-500 cursor-pointer"
                     >
                       <Calendar className="h-3.5 w-3.5" />
                       Request to borrow
@@ -269,7 +269,7 @@ export function BrowseToolsTab() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-lg bg-[#0f4c5c] px-4 py-2 text-xs font-medium text-white hover:bg-[#0a3642] disabled:opacity-50 cursor-pointer"
+                  className="rounded-lg bg-[#1c5d4b] px-4 py-2 text-xs font-medium text-white hover:bg-[#154739] disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? "Sending…" : "Submit request"}
                 </button>
